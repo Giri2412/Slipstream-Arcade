@@ -1,0 +1,219 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Slipstream • Six Game Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:white;background:#060d22;font:16px system-ui}main{max-width:1180px;margin:auto;padding:0 4vw}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:82px}strong,h1{font:italic 1000 24px Arial;letter-spacing:-1px}strong i,b{color:#65eaff}small,button,label,footer{font:bold 12px monospace;letter-spacing:1.4px;text-transform:uppercase}button,input{color:white;border:1px solid #39496b;background:#101e3b;border-radius:10px;padding:13px;cursor:pointer}button:hover{border-color:#beff52}section{display:grid;grid-template-columns:1fr 305px;gap:20px}article,aside{border:1px solid #243558;border-radius:22px;overflow:hidden;background:#0c1731}article{position:relative;text-align:center;background:radial-gradient(ellipse at center bottom,#1966bf,#10286a 50%,#080e29 95%);touch-action:manipulation;user-select:none;cursor:pointer}canvas{display:block;width:100%;height:clamp(410px,58vh,600px)}.hud{position:absolute;inset:20px 22px auto;color:#c4daff}#action{background:#c0ff55;color:#102116;font:bold 17px Arial;width:min(85%,350px);padding:17px;box-shadow:0 5px #75ac21;border:0}p{font-size:14px;color:#c9d7f5;line-height:1.55}article p{margin:0 8px 18px}article small{display:block;margin:21px 0;color:#cee4ff}aside{padding:24px}h1{margin:12px 0 22px;font-size:30px}aside small,footer,label{color:#92a9d3}li{padding:15px 0;border-top:1px solid #233353;font:bold 16px monospace}li:first-child{color:#c0ff55}ol{padding:0;list-style:none}li span{float:right}li i{display:inline-block;width:40px;color:#849bbb}hr{border:0;border-top:1px solid #243558;margin:24px 0}footer{padding:20px 0;font-size:10px}dialog{background:#101e3b;color:white;border:1px solid #456497;border-radius:18px;text-align:center;width:min(360px,95%)}dialog::backdrop{background:#04091bcc}input{font:bold 22px monospace;text-align:center;width:100%;text-transform:uppercase;margin:14px 0}form button{background:#beff52;color:#071129}#skip{background:transparent;color:white} @media(max-width:780px){section{grid-template-columns:1fr}header{height:65px}strong{font-size:19px}button{padding:10px;font-size:10px}canvas{height:clamp(325px,52vh,440px)}.hud{inset:12px 12px auto}.hud label{font-size:10px}article p{font-size:13px}footer{letter-spacing:0}}
+[hidden]{display:none!important}nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}nav button{padding:12px 2px;font:italic 900 16px Arial;letter-spacing:0}nav i{color:var(--accent);margin-right:6px}nav small{display:block;font-size:10px;color:#a8bde5;margin-top:5px}nav .selected{border-color:var(--accent);background:#1b3054;color:var(--accent)}#play{padding:50px 0 12px}#readout{font:bold 16px monospace;text-transform:uppercase;color:var(--accent);margin-bottom:14px}#grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:8px;width:min(86%,42vh,400px);aspect-ratio:1;margin:auto}#grid button{padding:0;font:bold clamp(24px,5vh,42px) Arial;background:#091637db;color:var(--accent);position:relative;touch-action:manipulation}#grid button.lit{background:var(--accent);color:#0a1531;box-shadow:0 0 18px #81eaff44}#grid button:active{transform:scale(.95)}#grid.lanes button{display:flex;align-items:end;justify-content:center;padding-bottom:6%;color:white}button.wall:before{content:'';position:absolute;top:var(--drop);width:92%;height:10%;background:repeating-linear-gradient(45deg,#f46b98 0 9px,#952858 9px 18px);border:2px solid pink;border-radius:6px}#action:disabled{opacity:.65;cursor:default} @media(max-width:780px){nav{grid-template-columns:repeat(3,1fr);gap:5px}nav button{font-size:13px;padding:7px 0}nav small{font-size:9px}#grid{width:min(82%,37vh)}#play{padding-top:36px}#readout{font-size:14px}article small{margin:14px 0}header strong{font-size:16px}}
+</style>
+<main><header><strong><i>❯❯❯</i> SLIPSTREAM</strong><div><button id=sound>Sound on</button> <button id=full>⛶ Full</button></div></header><nav id=games></nav>
+<section><article id=arena><div id=play hidden><div id=readout></div><div id=grid></div></div><canvas id=sky aria-label="A white ship circles the track. Tap inside the striped green gate."></canvas>
+<div class="hud row"><label id=clock>30.0 SEC</label><label id=combo>STREAK 00</label></div>
+<p id=hint>Tap when the ship crosses the <span style="color:#beff52">green gate</span>. Aim for the center.</p>
+<button id=action>Start flight →</button><small id=keys>Space &nbsp; / &nbsp; Click &nbsp; / &nbsp; Tap</small></article>
+<aside><small>● &nbsp; Local rankings</small><h1>Booth best</h1><ol id=board></ol><hr><div id=rules><small>Flight rules</small><p><b>+100</b> &nbsp; Clear the gate<br><b>+200</b> &nbsp; Hit the center<br><b>+10</b> &nbsp; Per prior streak hit, up to +100</p><p>Each hit flips direction. Miss a gate or tap outside and your streak resets.</p></div><small id=pace>Set the first record</small></aside></section>
+<footer>Cloud9 × JetBrains &nbsp; / &nbsp; Fan entry<button id=clear>Reset scores</button></footer></main>
+<dialog id=result><form id=entry><small>Round complete</small><h1 id=total></h1><p id=stats></p><label for=tag>Player tag</label><input id=tag maxlength=8 placeholder=ACE autocomplete=off><button id=skip type=button>Skip</button> <button>Save score</button><p id=timeout></p></form></dialog>
+<script>
+const $=id=>document.getElementById(id),ctx=$('sky').getContext('2d'),tau=Math.PI*2
+let scores=[],active=false,muted=false,audio,end,prev,angle,target,dir,speed,points,hits,perfect,miss,chain,flash,until,lock,history=[],timer
+const games=[
+ ['◎','Orbit','Timing','#beff52'],
+ ['✦','Star Hunt','Reflex','#57edff','Hit the star before it disappears. Ignore the crosses.'],
+ ['◈','Echo','Memory','#dbacff','Watch the flashes, then repeat the sequence in order.'],
+ ['⇧','Upcount','Speed','#ffce64','Clear every board from 1 to 9 in ascending order.'],
+ ['▲','Sky Run','Dodge','#ff8fab','Move into the open lane before the barriers reach your ship.'],
+ ['✚','Blackout','Logic','#83ffcb','Turn off every light. A tap flips that tile and its direct neighbors.']
+]
+let mode=0,tiles=[],seq=[],step,stage,stamp,lane,gap,period,mask,goal,feedback,delay
+const storageKey=()=>mode?'arcadeScores'+mode:'slipScores'
+const original=$('rules').innerHTML,originalHint=$('hint').innerHTML
+$('games').innerHTML=games.map(([symbol,name,type,color],i)=>'<button id="g'+i+'" style="--accent:'+color+'" onclick="choose('+i+')"><i>'+symbol+'</i>'+name+'<small>'+type+'</small></button>').join('')
+function choose(i){
+ if($('result').open||i===mode&&active)return
+ mode=i
+ for(let j=0;j<6;j++)$('g'+j).className=i===j?'selected':''
+ $('sky').hidden=!!i;$('play').hidden=!i
+ $('play').style.setProperty('--accent',games[i][3])
+ $('hint').innerHTML=i?games[i][4]:originalHint
+ $('rules').innerHTML=i?'<small>'+games[i][1]+' rules</small><p>'+games[i][4]+'</p><p>'+['','+100 per star. The target speeds up as you score.','+100 per correct flash and +200 per sequence. A mistake replays the pattern.','+100 per number and +200 per board. Wrong taps break your streak.','+100 per safe crossing. Switch lanes as often as you like.','+300 per puzzle and +25 per move saved below nine.'][i]+'</p><p>Streaks add up to 100 points per success.</p>':original
+ $('keys').textContent=!i?'Space / Click / Tap':i===4?'← →  /  1–3  /  Tap lane':'Keys 1–9 by position / Tap tile'
+ readScores();reset()
+}
+function shuffle(){
+ let arr=[0,1,2,3,4,5,6,7,8]
+ for(let i=8;i;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+ return arr
+}
+function flip(m,i){
+ for(let j=0;j<9;j++)if(Math.abs(i%3-j%3)+Math.abs(Math.floor(i/3)-Math.floor(j/3))<=1)m^=1<<j
+ return m
+}
+function puzzle(now){
+ stamp=now;step=0;tiles=shuffle()
+ if(mode===1){if(tiles[0]===goal)tiles.reverse();goal=tiles[0];period=Math.max(480,1250-24*hits)}
+ if(mode===2)seq=tiles.slice(0,Math.min(7,3+stage))
+ if(mode===4){gap=tiles[0]%3;period=Math.max(530,1450-stage*38)}
+ if(mode===5){mask=tiles.slice(0,Math.min(6,2+stage)).reduce(flip,0)||flip(0,4)}
+}
+function setup(now){
+ stage=0;lane=1;feedback=delay=0;goal=-1
+ $('grid').className=mode===4?'lanes':''
+ $('grid').innerHTML=Array.from({length:mode===4?3:9},(_,i)=>'<button aria-label="Position '+(i+1)+'" onclick="press('+i+')"></button>').join('')
+ puzzle(now);paint(now)
+}
+function award(now,base=100){
+ let gain=base+Math.min(chain,10)*10
+ points+=gain;hits++;chain++;history.push([now+30000-end,points]);tone(520+Math.min(chain,10)*40)
+ flash='+'+gain;until=now+280
+}
+function update(now){
+ if(mode===1||mode===4){
+ while(now-stamp>=period){
+ let next=stamp+period
+ if(mode===4){if(lane===gap)award(next);else fail(next);stage++}
+ else fail(next)
+ puzzle(next)
+ }
+ }
+}
+function press(i){
+ if(!active||!mode||$('result').open||i<0||i>=(mode===4?3:9))return
+ let now=performance.now();advance(now)
+ if(!active||now<delay)return
+ if(mode===4)lane=i
+ if(mode===1){if(i===goal)award(now);else fail(now);puzzle(now);delay=now+100}
+ if(mode===2){
+ if(now<stamp+seq.length*560)return
+ if(i!==seq[step]){fail(now);stamp=now+480;step=0}
+ else{award(now,step===seq.length-1?300:100);step++;feedback=i;delay=now+135
+ if(step===seq.length){stage++;puzzle(now+480)}}
+ }
+ if(mode===3){if(tiles[i]===step){award(now,step===8?300:100);if(++step===9){stage++;puzzle(now)}}else if(tiles[i]>step)fail(now)}
+ if(mode===5){mask=flip(mask,i);step++;tone(300+i*30);if(!mask){award(now,300+25*Math.max(0,9-step));stage++;puzzle(now);delay=now+220}}
+ paint(now)
+}
+function paint(now){
+ const dt=active?now-stamp:0, watching=mode===2&&dt<seq.length*560
+ const prompt=['','Find the star',watching?'Watch • '+seq.length+' flashes':'Repeat • '+step+'/'+seq.length,'Next • '+(step+1),'Find the gap','Moves • '+step][mode]
+ $('readout').textContent=points+' PTS   /   '+(now<until?flash:prompt)
+ let buttons=$('grid').children
+ for(let i=0;i<buttons.length;i++){
+ let lit=false,txt='',btn=buttons[i]
+ if(mode===1){lit=i===goal;txt=lit?'✦':tiles.slice(1,4).includes(i)?'×':'·'}
+ if(mode===2){lit=watching?dt>=0&&dt%560<405&&seq[Math.floor(dt/560)]===i:now<delay&&i===feedback;txt=lit?'◆':'·'}
+ if(mode===3){txt=tiles[i]>=step?String(tiles[i]+1):'';lit=tiles[i]<step}
+ if(mode===4){
+ txt=i===lane?'▲':''
+ btn.style.setProperty('--drop',(active?dt/period*82:35)+'%')
+ }
+ if(mode===5){lit=!!(mask&(1<<i));txt=lit?'✚':'−'}
+ let cls=lit?'lit':mode===4&&i!==gap?'wall':''
+ if(btn.className!==cls)btn.className=cls
+ if(btn.textContent!==txt)btn.textContent=txt
+ }
+}
+
+function readScores(){scores=[];try{scores=JSON.parse(localStorage[storageKey()]||'[]').filter(s=>typeof s.tag==='string'&&/^[A-Z0-9]{1,8}$/.test(s.tag)&&Number.isInteger(s.points)&&Array.isArray(s.history))}catch{}}
+function rankings(){
+ $('board').innerHTML=Array.from({length:5},(_,i)=>'<li><span>'+(scores[i]?.points??'—')+'</span><i>0'+(i+1)+'</i>'+(scores[i]?.tag||'OPEN')+'</li>').join('')
+ $('pace').textContent=scores.length?'Race the leader’s pace':'Set the first record'
+}
+function reset(){
+ active=false;angle=-2.6;target=-.72;dir=1;speed=2;points=hits=perfect=miss=chain=until=lock=0;history=[]
+ $('clock').textContent='30.0 SEC';$('combo').textContent='STREAK 00';$('action').textContent='Start flight →';rankings()
+ $('action').disabled=false
+ if(mode){$('action').textContent='Start '+games[mode][1]+' →';setup(performance.now())}
+}
+choose(0)
+function tone(freq){
+ if(muted||!window.AudioContext)return
+ audio??=new AudioContext()
+ let o=audio.createOscillator(),g=audio.createGain()
+ o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);o.start();o.stop(audio.currentTime+.19)
+}
+const distance=()=> (target-angle)*dir
+function fail(now){chain=0;miss++;flash='MISS';until=now+390;tone(130)}
+function advance(now){
+ if(now>=end){if(mode)update(end);finish();return}
+ if(mode){prev=now;update(now)}else{
+ angle+=dir*speed*(now-prev)/1000;prev=now
+ while(distance()<-.34){fail(now);target+=dir*2.6}}
+ $('clock').textContent=((end-now)/1000).toFixed(1)+' SEC'
+}
+function tap(){
+ if($('result').open)return
+ let now=performance.now()
+ if(!active){reset();active=true;prev=now;end=now+30000;$('action').textContent='Tap to lock';if(mode){setup(now);$('action').disabled=true;$('action').textContent='Round in progress'}tone(440);return}
+ if(mode)return
+ advance(now);if(!active||now<lock)return
+ lock=now+175
+ let d=Math.abs(distance())
+ if(d>.34){fail(now);target=angle+dir*2.6;return}
+ let bull=d<=.11,bonus=(bull?200:100)+Math.min(chain,10)*10
+ points+=bonus;perfect+=+bull;hits++;chain++;history.push([30000-end+now,points])
+ flash=(bull?'PERFECT':'CLEAR')+' +'+bonus;until=now+420
+ dir*=-1;target=angle+dir*[2.2,2.9,1.8,3.3,2.5,2][hits%6];speed=Math.min(4.3,2+hits*.09);tone(bull?980:640)
+}
+$('arena').onclick=e=>{if(!mode||e.target===$('action'))tap()}
+document.onkeydown=e=>{
+ if($('result').open||e.repeat)return
+ if(active&&mode){
+ if(/^[1-9]$/.test(e.key))press(+e.key-1)
+ if(mode===4&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();press(lane+(e.key==='ArrowLeft'?-1:1))}
+ return}
+ if(e.code==='Space'&&!$('result').open){e.preventDefault();if(!e.repeat)tap()}}
+$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'Sound off':'Sound on'}
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').textContent='Use F11'}}
+document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement?'Exit':'⛶ Full'
+function persist(){try{localStorage[storageKey()]=JSON.stringify(scores)}catch{$('clear').textContent='Memory only'}}
+$('clear').onclick=()=>{if(!active&&confirm('Erase this device’s leaderboard?')){scores=[];persist();rankings()}}
+function finish(){
+ active=false;$('clock').textContent='0.0 SEC';$('total').textContent=points+' PTS';$('stats').textContent=mode===5?hits+' puzzles solved':hits+' hits · '+(mode?'':perfect+' perfect · ')+miss+' misses'
+ $('tag').value='';$('result').showModal();$('tag').focus();let count=20
+ $('timeout').textContent='Next player in 20s'
+ timer=setInterval(()=>{if(!--count)$('result').close();$('timeout').textContent='Next player in '+count+'s'},1000)
+}
+$('result').onclose=()=>{clearInterval(timer);reset()}
+$('skip').onclick=()=>$('result').close()
+$('entry').onsubmit=e=>{e.preventDefault();let tag=$('tag').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)||'GUEST'
+ scores.push({tag,points,history});scores.sort((a,b)=>b.points-a.points);scores=scores.slice(0,5);persist();$('result').close()}
+const c=ctx
+function draw(t){
+ if(active)advance(Math.max(t,prev))
+ if(mode){if(active)paint(Math.max(t,prev))}else{
+ const el=$('sky'),w=el.clientWidth,h=el.clientHeight,r=Math.min(w*.39,h*.37),scale=Math.min(2,devicePixelRatio)
+ if(el.width!==Math.round(w*scale)||el.height!==Math.round(h*scale)){el.width=Math.round(w*scale);el.height=Math.round(h*scale)}
+ c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,w,h)
+ for(let i=1;i<110;i++){c.fillStyle=i%4?'#adceff66':'white';c.fillRect((i*137.25)%w,(i*i*47.1)%h,1.7,1.7)}
+ for(let j=0;j<3;j++){
+ c.fillStyle=['#306bce55','#438dea66','#69c6ff55'][j]
+ c.beginPath()
+ for(let i=-2;i<w/38+3;i++){
+ let x=i*38,y=h*(.92+j*.08)-Math.pow(Math.abs(x/w-.5)*2,2)*h*.32+Math.sin(i*14+j)*19
+ c.moveTo(x,y);c.arc(x,y,55+j*7,0,tau);c.rect(x-34,y,68,h)}
+ c.fill()}
+ c.translate(w/2,h*.52)
+ function arc(rad,a,b,color,width){c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.arc(0,0,rad,a,b);c.stroke()}
+ arc(r,0,tau,'#041332bb',r*.32);arc(r*1.16,0,tau,'#53ccff77',1);arc(r*.84,0,tau,'#57caff77',1)
+ for(let i=0;i<96;i++)arc(r*1.25,i*tau/96,i*tau/96+.008,'#a4daff99',i%4?4:10)
+ arc(r,target-.34,target+.34,'#bbff54',r*.29)
+ for(let i=-.3;i<.34;i+=.055)arc(r,target+i,target+i+.015,'#43772277',r*.29)
+ arc(r,target-.11,target+.11,'#fff',r*.29)
+ let a=active||$('result').open?angle:angle+.14*Math.sin(t/500)
+ for(let i=0;i<45;i++){let b=a-dir*i*.025;arc(r,b-.017,b+.017,'rgba(65,231,255,'+(1-i/45)+')',r*.105*(1-i/45))}
+ c.save();c.rotate(a);c.translate(r,0);c.scale(r/150,dir*r/150)
+ c.shadowBlur=18;c.shadowColor='#42faff';c.fillStyle='white';c.beginPath();c.moveTo(0,22);c.lineTo(-16,-16);c.lineTo(0,-9);c.lineTo(16,-16);c.closePath();c.fill();c.restore()
+ function line(str,y,size,col){c.fillStyle=col;c.font='italic 900 '+r*size+'px Arial';c.textAlign='center';c.fillText(str,0,y*r)}
+ line(active?'SCORE':'30 SEC',-.28,.115,'#76eeff')
+ line(active||$('result').open?points:'FLY',.13,.44,'white')
+ line(t<until?flash:active?(dir===1?'CLOCKWISE':'REVERSE'):'THE CIRCUIT',.39,.135,flash==='MISS'&&t<until?'#ff9b96':'#beff52')
+ }
+ if(active){
+ $('combo').textContent='STREAK '+String(chain).padStart(2,'0')
+ if(scores.length){let ghost=scores[0].history.filter(row=>row[0]<=30000-end+t).at(-1)?.[1]||0
+ $('pace').textContent='vs '+scores[0].tag+'  '+(points>=ghost?'+':'')+(points-ghost)+' pts'
+ $('combo').textContent+='  /  '+(points>=ghost?'+':'')+(points-ghost)}
+ }
+ requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+</script></html>
